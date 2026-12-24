@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../models/catatan.dart';
 import '../providers/catatan_provider.dart';
+import 'form_screen.dart';
 
 class BerandaScreen extends StatelessWidget {
   const BerandaScreen({super.key});
@@ -20,18 +20,11 @@ class BerandaScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('CatatUtang')),
       body: _isi(context, p, rupiah),
       floatingActionButton: FloatingActionButton(
-        // SEMENTARA: tombol ini menambah data contoh.
-        // Nanti diganti membuka form tambah data.
         onPressed: () {
-          final jumlah = p.belumLunas.length;
-          context.read<CatatanProvider>().tambah(
-                Catatan(
-                  nama: 'Contoh ${jumlah + 1}',
-                  nominal: 50000.0 * (jumlah + 1),
-                  jenis: jumlah % 2 == 0 ? 'utang' : 'piutang',
-                  tanggal: DateTime.now(),
-                ),
-              );
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const FormScreen()),
+          );
         },
         child: const Icon(Icons.add),
       ),
@@ -83,8 +76,10 @@ class BerandaScreen extends StatelessWidget {
         Expanded(
           child: p.belumLunas.isEmpty
               ? const Center(
-                  child: Text('Belum ada catatan.\nTekan tombol + untuk menambah.',
-                      textAlign: TextAlign.center),
+                  child: Text(
+                    'Belum ada catatan.\nTekan tombol + untuk menambah.',
+                    textAlign: TextAlign.center,
+                  ),
                 )
               : ListView.builder(
                   itemCount: p.belumLunas.length,
@@ -92,6 +87,14 @@ class BerandaScreen extends StatelessWidget {
                     final c = p.belumLunas[i];
                     final warna = c.jenis == 'utang' ? Colors.red : Colors.green;
                     return ListTile(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => FormScreen(catatan: c),
+                          ),
+                        );
+                      },
                       leading: CircleAvatar(
                         backgroundColor: warna.withValues(alpha: 0.15),
                         child: Icon(
@@ -106,7 +109,9 @@ class BerandaScreen extends StatelessWidget {
                       trailing: Text(
                         rupiah.format(c.nominal),
                         style: TextStyle(
-                            color: warna, fontWeight: FontWeight.bold),
+                          color: warna,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     );
                   },
@@ -130,7 +135,10 @@ class BerandaScreen extends StatelessWidget {
               Text(
                 rupiah.format(nilai),
                 style: TextStyle(
-                    color: warna, fontWeight: FontWeight.bold, fontSize: 16),
+                  color: warna,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
             ],
           ),
