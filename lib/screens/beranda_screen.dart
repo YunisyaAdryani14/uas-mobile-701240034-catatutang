@@ -2,10 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../providers/catatan_provider.dart';
+import 'detail_screen.dart';
 import 'form_screen.dart';
+import 'riwayat_screen.dart';
 
-class BerandaScreen extends StatelessWidget {
+class BerandaScreen extends StatefulWidget {
   const BerandaScreen({super.key});
+
+  @override
+  State<BerandaScreen> createState() => _BerandaScreenState();
+}
+
+class _BerandaScreenState extends State<BerandaScreen> {
+  String _cari = '';
+  String _filter = 'semua'; // semua, utang, piutang
 
   @override
   Widget build(BuildContext context) {
@@ -17,15 +27,25 @@ class BerandaScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('CatatUtang')),
+      appBar: AppBar(
+        title: const Text('CatatUtang'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: 'Riwayat lunas',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const RiwayatScreen()),
+            ),
+          ),
+        ],
+      ),
       body: _isi(context, p, rupiah),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const FormScreen()),
-          );
-        },
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const FormScreen()),
+        ),
         child: const Icon(Icons.add),
       ),
     );
@@ -59,11 +79,17 @@ class BerandaScreen extends StatelessWidget {
       );
     }
 
+    // Terapkan pencarian dan filter
+    final data = p.belumLunas.where((c) {
+      final cocokJenis = _filter == 'semua' || c.jenis == _filter;
+      final cocokNama = c.nama.toLowerCase().contains(_cari.toLowerCase());
+      return cocokJenis && cocokNama;
+    }).toList();
+
     return Column(
       children: [
-        // Ringkasan total
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
           child: Row(
             children: [
               _kartuTotal('Total Utang', p.totalUtang, Colors.red, rupiah),
@@ -72,29 +98,53 @@ class BerandaScreen extends StatelessWidget {
             ],
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          child: TextField(
+            decoration: const InputDecoration(
+              hintText: 'Cari nama...',
+              prefixIcon: Icon(Icons.search),
+              border: OutlineInputBorder(),
+              isDense: true,
+            ),
+            onChanged: (v) => setState(() => _cari = v),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              _chipFilter('Semua', 'semua'),
+              const SizedBox(width: 8),
+              _chipFilter('Utang', 'utang'),
+              const SizedBox(width: 8),
+              _chipFilter('Piutang', 'piutang'),
+            ],
+          ),
+        ),
         // Keadaan 3: kosong, atau daftar
         Expanded(
-          child: p.belumLunas.isEmpty
-              ? const Center(
+          child: data.isEmpty
+              ? Center(
                   child: Text(
-                    'Belum ada catatan.\nTekan tombol + untuk menambah.',
+                    p.belumLunas.isEmpty
+                        ? 'Belum ada catatan.\nTekan tombol + untuk menambah.'
+                        : 'Tidak ada catatan yang cocok.',
                     textAlign: TextAlign.center,
                   ),
                 )
               : ListView.builder(
-                  itemCount: p.belumLunas.length,
+                  itemCount: data.length,
                   itemBuilder: (context, i) {
-                    final c = p.belumLunas[i];
+                    final c = data[i];
                     final warna = c.jenis == 'utang' ? Colors.red : Colors.green;
                     return ListTile(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => FormScreen(catatan: c),
-                          ),
-                        );
-                      },
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => DetailScreen(id: c.id!),
+                        ),
+                      ),
                       leading: CircleAvatar(
                         backgroundColor: warna.withValues(alpha: 0.15),
                         child: Icon(
@@ -118,6 +168,14 @@ class BerandaScreen extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+
+  Widget _chipFilter(String label, String nilai) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: _filter == nilai,
+      onSelected: (_) => setState(() => _filter = nilai),
     );
   }
 

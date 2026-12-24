@@ -21,6 +21,13 @@ class CatatanProvider extends ChangeNotifier {
       .where((c) => c.jenis == 'piutang')
       .fold(0.0, (sum, c) => sum + c.nominal);
 
+  Catatan? cariById(int id) {
+    for (final c in _semua) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+
   Future<void> muatData() async {
     _loading = true;
     _error = null;
