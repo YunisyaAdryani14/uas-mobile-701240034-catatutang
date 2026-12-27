@@ -86,7 +86,7 @@ Aplikasi ini tidak memakai login, API, atau Firebase, jadi tidak ada konfigurasi
 ## Unduh dan Video
 
 - APK release: https://github.com/YunisyaAdryani14/uas-mobile-701240034-catatutang/releases/tag/v1.0.0
-- Video penjelasan: [isi tautan video setelah diunggah]
+- Video penjelasan: https://youtu.be/w2FpWQe6k0Y?si=slSx24uz7ZKkV-X2
 
 ## Pemakaian AI
 
